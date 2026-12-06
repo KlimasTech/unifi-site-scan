@@ -132,11 +132,18 @@ class UnifiClient
                 }
                 $ssidMap[$ssid]['count']++;
                 $ssidMap[$ssid]['clients'][] = [
-                    'name' => $c['hostname'] ?? ($c['name'] ?? $c['mac']),
+                    'name' => !empty($c['name']) ? $c['name'] : (!empty($c['hostname']) ? $c['hostname'] : ($c['mac'] ?? '?')),
+                    'mac' => $c['mac'] ?? '',
                     'ip' => $c['ip'] ?? '',
-                    'signal' => $c['signal'] ?? null,
+                    'signal' => isset($c['signal']) ? intval($c['signal']) : (isset($c['rssi']) ? intval($c['rssi']) - 95 : null),
                 ];
             }
+            foreach ($ssidMap as &$sm) {
+                usort($sm['clients'], function ($a, $b) {
+                    return ($b['signal'] ?? -999) <=> ($a['signal'] ?? -999);
+                });
+            }
+            unset($sm);
             $result[] = [
                 'name' => $name,
                 'desc' => $desc,
