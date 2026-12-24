@@ -2,11 +2,11 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name        "unifi-site-scan">
 <!ENTITY author      "KlimasTech">
-<!ENTITY version     "2026.10.29">
+<!ENTITY version     "2026.12.06">
 <!ENTITY launch      "Settings/UnifiSiteScan">
 <!ENTITY pluginURL   "https://raw.githubusercontent.com/KlimasTech/unifi-site-scan/main/unifi-site-scan.plg">
 <!ENTITY packageURL  "https://github.com/KlimasTech/unifi-site-scan/releases/download/&version;/unifi-site-scan-&version;.txz">
-<!ENTITY packageMD5  "d0ddef1adf167f678cf3926499f869d0">
+<!ENTITY packageMD5  "fccba678fdc3b103eb72a11f60b04d73">
 <!ENTITY pluginLOC   "/boot/config/plugins/&name;">
 <!ENTITY emhttpLOC   "/usr/local/emhttp/plugins/&name;">
 ]>
@@ -25,6 +25,10 @@
 
 <CHANGES>
 ### &version;
+- Kafelek Dashboard: klikniecie w nazwe SSID rozwija/zwija liste podlaczonych klientow WiFi (nazwa, IP, moc sygnalu w dBm, kolor wg jakosci sygnalu, sortowanie od najsilniejszego). Rozwiniete listy zostaja otwarte po automatycznym odswiezeniu
+- Backend zwraca teraz rowniez adres MAC klienta i preferuje alias z UniFi przed hostname
+
+### 2026.10.29
 - Strona Plugins pokazuje teraz wlasciwa nazwe "UniFi Site Scan" z opisem: dodano plik README.md do paczki (unRAID renderuje go jako naglowek/opis wtyczki na liscie)
 
 ### 2026.10.25a

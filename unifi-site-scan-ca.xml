@@ -2,8 +2,9 @@
   <Name>UniFi Site Scan</Name>
   <PluginURL>https://raw.githubusercontent.com/KlimasTech/unifi-site-scan/main/unifi-site-scan.plg</PluginURL>
   <PluginAuthor>KlimasTech</PluginAuthor>
-  <Support>https://forums.unraid.net/topic/201040-plugin-unifi-site-scan/</Support>
+  <Support>https://github.com/KlimasTech/unifi-site-scan/issues</Support>
   <Project>https://github.com/KlimasTech/unifi-site-scan</Project>
   <Overview>Scans UniFi Network controller sites/SSIDs and shows live client-count/connectivity stats as a native Unraid Dashboard tile, with a Settings page to select which sites/SSIDs to track.</Overview>
+  <Icon>https://raw.githubusercontent.com/KlimasTech/unifi-site-scan/main/icon.png</Icon>
   <Category>Tools:Utilities</Category>
 </Plugin>

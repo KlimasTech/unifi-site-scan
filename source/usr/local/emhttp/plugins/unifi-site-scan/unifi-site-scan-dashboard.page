@@ -13,6 +13,20 @@ $plugin = 'unifi-site-scan';
 #uss-native-tbody .uss-tile-ssids { display: flex; flex-wrap: wrap; gap: 6px; }
 #uss-native-tbody .uss-tile-ssid-pill { background: #232b37; color: #aab3c2; font-size: 11px; padding: 3px 9px; border-radius: 10px; }
 #uss-native-tbody .uss-tile-ssid-pill b { color: #cfe3ff; }
+#uss-native-tbody .uss-tile-ssid-pill { cursor: pointer; user-select: none; }
+#uss-native-tbody .uss-tile-ssid-pill:hover, #uss-native-tbody .uss-tile-ssid-pill.open { background: #2f3a4a; }
+#uss-native-tbody .uss-tile-ssid-pill .caret { font-size: 9px; opacity: .7; margin-left: 3px; }
+#uss-native-tbody .uss-clients { margin-top: 8px; border-top: 1px solid #2a323f; }
+#uss-native-tbody .uss-clients-title { font-size: 11px; color: #8993a4; margin: 6px 0 2px; font-weight: 700; }
+#uss-native-tbody .uss-client-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; border-top: 1px solid #202733; }
+#uss-native-tbody .uss-client-row:first-of-type { border-top: none; }
+#uss-native-tbody .uss-client-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#uss-native-tbody .uss-client-ip { color: #8993a4; font-size: 11px; }
+#uss-native-tbody .uss-client-sig { font-weight: 700; min-width: 64px; text-align: right; white-space: nowrap; }
+#uss-native-tbody .uss-sig-good { color: #6bcb7a; }
+#uss-native-tbody .uss-sig-mid { color: #e8c04a; }
+#uss-native-tbody .uss-sig-bad { color: #ff8080; }
+#uss-native-tbody .uss-sig-na { color: #6b7585; }
 #uss-native-tbody .uss-tile-empty, #uss-native-tbody .uss-tile-error { font-size: 12px; color: #8993a4; padding: 6px 2px; }
 #uss-native-tbody .uss-tile-error { color: #ff8080; }
 #uss-native-tbody .uss-subtitle.green-text { color: #6bcb7a; }
@@ -69,6 +83,23 @@ $plugin = 'unifi-site-scan';
     return true;
   }
 
+  var openSsids = {};
+
+  window.ussToggleSsid = function (el) {
+    var ssid = el.getAttribute('data-ssid');
+    openSsids[ssid] = !openSsids[ssid];
+    var tbody = document.getElementById('uss-native-tbody');
+    tbody.querySelectorAll('.uss-tile-ssid-pill').forEach(function (p) {
+      var o = !!openSsids[p.getAttribute('data-ssid')];
+      p.classList.toggle('open', o);
+      var i = p.querySelector('.caret');
+      if (i) { i.className = 'fa fa-caret-' + (o ? 'up' : 'down') + ' caret'; }
+    });
+    tbody.querySelectorAll('.uss-clients').forEach(function (b) {
+      b.style.display = openSsids[b.getAttribute('data-ssid')] ? 'block' : 'none';
+    });
+  };
+
   window.ussTileRefresh = function () {
     var body = document.getElementById('uss-tile-body');
     var sub = document.getElementById('uss-tile-subtitle');
@@ -89,12 +120,13 @@ $plugin = 'unifi-site-scan';
           body.innerHTML = '<div class="uss-tile-error">' + esc(d.error) + '</div>';
           return;
         }
-        var totalClients = 0, totalAp = 0, ssidTotals = {};
+        var totalClients = 0, totalAp = 0, ssidTotals = {}, ssidClients = {};
         d.sites.forEach(function (s) {
           totalAp += s.num_ap;
           s.ssids.forEach(function (ss) {
             totalClients += ss.count;
             ssidTotals[ss.ssid] = (ssidTotals[ss.ssid] || 0) + ss.count;
+            ssidClients[ss.ssid] = (ssidClients[ss.ssid] || []).concat(ss.clients || []);
           });
         });
         sub.textContent = d.sites.length + ' site · ' + totalClients + ' klientów';
@@ -109,9 +141,26 @@ $plugin = 'unifi-site-scan';
         if (ssidKeys.length) {
           html += '<div class="uss-tile-ssids">';
           ssidKeys.forEach(function (ssid) {
-            html += '<span class="uss-tile-ssid-pill">' + esc(ssid) + ' <b>' + ssidTotals[ssid] + '</b></span>';
+            var isOpen = openSsids[ssid] ? ' open' : '';
+            html += '<span class="uss-tile-ssid-pill' + isOpen + '" data-ssid="' + esc(ssid) + '" onclick="ussToggleSsid(this)">' +
+              esc(ssid) + ' <b>' + ssidTotals[ssid] + '</b><i class="fa fa-caret-' + (isOpen ? 'up' : 'down') + ' caret"></i></span>';
           });
           html += '</div>';
+          ssidKeys.forEach(function (ssid) {
+            var list = ssidClients[ssid].slice().sort(function (a, b) {
+              return (b.signal === null ? -999 : b.signal) - (a.signal === null ? -999 : a.signal);
+            });
+            var rows = '';
+            list.forEach(function (c) {
+              var sig = c.signal;
+              var cls = sig === null || sig === undefined ? 'uss-sig-na' : (sig >= -60 ? 'uss-sig-good' : (sig >= -72 ? 'uss-sig-mid' : 'uss-sig-bad'));
+              rows += '<div class="uss-client-row"><span class="uss-client-name" title="' + esc(c.mac || '') + '">' + esc(c.name) + '</span>' +
+                '<span class="uss-client-ip">' + esc(c.ip || '') + '</span>' +
+                '<span class="uss-client-sig ' + cls + '">' + (sig === null || sig === undefined ? '—' : sig + ' dBm') + '</span></div>';
+            });
+            html += '<div class="uss-clients" data-ssid="' + esc(ssid) + '" style="display:' + (openSsids[ssid] ? 'block' : 'none') + '">' +
+              '<div class="uss-clients-title">' + esc(ssid) + ' — klienci (' + list.length + ')</div>' + rows + '</div>';
+          });
         }
         body.innerHTML = html;
       })

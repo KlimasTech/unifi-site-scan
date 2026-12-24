@@ -2,8 +2,8 @@
   <Profile>
 UniFi Site Scan is a plugin that scans one or more UniFi Network controllers (sites/SSIDs) and shows live client-count and connectivity stats as a native Unraid Dashboard tile, with a Settings page to pick which sites/SSIDs to track and test the connection.
 
-Maintained by KlimasTech. For support, use the forum thread linked below.
+Maintained by KlimasTech. For support, use the GitHub issue tracker linked below.
   </Profile>
   <WebPage>https://github.com/KlimasTech/unifi-site-scan</WebPage>
-  <Forum>https://forums.unraid.net/topic/201040-plugin-unifi-site-scan/</Forum>
+  <Forum>https://github.com/KlimasTech/unifi-site-scan/issues</Forum>
 </CommunityApplications>
